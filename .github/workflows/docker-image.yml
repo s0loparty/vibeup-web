@@ -15,14 +15,24 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Validate API URL
+      - name: Validate build variables
         env:
-          API_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_REVERB_APP_ID: ${{ vars.VITE_REVERB_APP_ID }}
+          VITE_REVERB_APP_KEY: ${{ vars.VITE_REVERB_APP_KEY }}
+          VITE_REVERB_HOST: ${{ vars.VITE_REVERB_HOST }}
+          VITE_REVERB_PORT: ${{ vars.VITE_REVERB_PORT }}
+          VITE_REVERB_SCHEME: ${{ vars.VITE_REVERB_SCHEME }}
         run: |
-          if [ -z "$API_URL" ]; then
-            echo 'Set the repository variable VITE_API_BASE_URL before building the image.' >&2
-            exit 1
-          fi
+          missing=0
+          for var in VITE_API_BASE_URL VITE_REVERB_APP_ID VITE_REVERB_APP_KEY \
+                    VITE_REVERB_HOST VITE_REVERB_PORT VITE_REVERB_SCHEME; do
+            if [ -z "${!var}" ]; then
+              echo "Repository variable $var is not set." >&2
+              missing=1
+            fi
+          done
+          exit $missing
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Log in to GitHub Container Registry
@@ -48,5 +58,10 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}
+            VITE_REVERB_APP_ID=${{ vars.VITE_REVERB_APP_ID }}
+            VITE_REVERB_APP_KEY=${{ vars.VITE_REVERB_APP_KEY }}
+            VITE_REVERB_HOST=${{ vars.VITE_REVERB_HOST }}
+            VITE_REVERB_PORT=${{ vars.VITE_REVERB_PORT }}
+            VITE_REVERB_SCHEME=${{ vars.VITE_REVERB_SCHEME }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
