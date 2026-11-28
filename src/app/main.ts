@@ -1,3 +1,4 @@
+import { configureEcho } from '@laravel/echo-vue';
 import { VueQueryPlugin } from '@tanstack/vue-query';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
@@ -13,6 +14,18 @@ import App from './App.vue';
 import router from './router';
 
 import '@fontsource/roboto';
+
+configureEcho({
+	broadcaster: 'reverb',
+	key: import.meta.env.VITE_REVERB_APP_KEY,
+	wsHost: import.meta.env.VITE_REVERB_HOST,
+	wsPort: import.meta.env.VITE_REVERB_PORT,
+	wssPort: import.meta.env.VITE_REVERB_PORT,
+	forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
+	enabledTransports: ['ws', 'wss'],
+
+	authEndpoint: 'http://localhost:80/broadcasting/auth',
+});
 
 const app = createApp(App);
 

@@ -1,4 +1,10 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { useEchoPublic } from '@laravel/echo-vue';
+
+useEchoPublic('nice-channel', 'NiceEvent', (payload) => {
+	console.log(payload);
+});
+</script>
 
 <template>
 	<main
